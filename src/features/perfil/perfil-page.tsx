@@ -16,6 +16,7 @@ import { useAlmacenamientoUso } from '@/features/almacenamiento/hooks'
 import { useAuth } from '@/features/auth/auth-context'
 import { useClaudeUso } from '@/features/claude-usage/hooks'
 import { api, mensajeDeError } from '@/lib/api'
+import { archivoDentroDelLimite } from '@/lib/archivos'
 import { mbLegible } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { useActualizarDatosPerfil, useQuitarFotoPerfil, useSubirFotoPerfil } from './hooks'
@@ -68,7 +69,7 @@ export default function PerfilPage() {
   )
 
   const elegirFoto = (archivo: File | null) => {
-    if (archivo) subirFoto.mutate(archivo)
+    if (archivo && archivoDentroDelLimite(archivo)) subirFoto.mutate(archivo)
   }
 
   const { register, handleSubmit, reset, formState } = useForm<Formulario>({

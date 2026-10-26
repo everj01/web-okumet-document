@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Campo } from '@/components/common/campo'
 import { useSubirDocumento } from '@/features/documentos/hooks'
+import { archivoDentroDelLimite } from '@/lib/archivos'
 import { pesoLegible } from '@/lib/formato'
 
 interface Props {
@@ -33,6 +34,8 @@ export function SubirDocumentoDialogo({ abierto, onAbierto, expedienteUuid }: Pr
   }, [abierto])
 
   const elegir = (elegido: File | null) => {
+    if (elegido && !archivoDentroDelLimite(elegido)) return
+
     setArchivo(elegido)
 
     if (elegido && !nombre) {
@@ -55,7 +58,7 @@ export function SubirDocumentoDialogo({ abierto, onAbierto, expedienteUuid }: Pr
         <DialogHeader>
           <DialogTitle>Subir documento</DialogTitle>
           <DialogDescription>
-            Solo PDF, hasta 20 MB. Al subirlo se extrae el texto para poder buscarlo por contenido.
+            Solo PDF, hasta 5 MB. Al subirlo se extrae el texto para poder buscarlo por contenido.
           </DialogDescription>
         </DialogHeader>
 

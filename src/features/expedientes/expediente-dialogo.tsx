@@ -24,6 +24,7 @@ import { ClienteDialogo } from '@/features/clientes/cliente-dialogo'
 import { documentosApi } from '@/features/documentos/api'
 import { useExtraccionPrevia } from '@/features/documentos/hooks'
 import { mensajeDeError } from '@/lib/api'
+import { archivoDentroDelLimite } from '@/lib/archivos'
 import { ESTADOS_EXPEDIENTE, opciones } from '@/lib/etiquetas'
 import { aInputFecha, pesoLegible } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -109,6 +110,8 @@ export function ExpedienteDialogo({ abierto, onAbierto, expediente, clienteFijo 
   }, [abierto, expediente, clienteFijo, reset])
 
   const elegirPdf = (archivo: File | null) => {
+    if (archivo && !archivoDentroDelLimite(archivo)) return
+
     setArchivoPdf(archivo)
     setPartesDetectadas([])
     if (!archivo) return

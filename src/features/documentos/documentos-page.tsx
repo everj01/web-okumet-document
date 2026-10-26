@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { useCatalogos } from '@/features/catalogos/use-catalogos'
 import { useDebounce } from '@/hooks/use-debounce'
 import { mensajeDeError } from '@/lib/api'
+import { archivoDentroDelLimite } from '@/lib/archivos'
 import { fechaCorta, pesoLegible } from '@/lib/formato'
 import type { Documento } from '@/types'
 import { AsignarExpedienteModal } from './asignar-expediente-modal'
@@ -54,7 +55,8 @@ export default function DocumentosPage() {
   const subirArchivos = (lista: FileList | null) => {
     if (!lista || !lista.length) return
 
-    subirSinExpediente.mutate(Array.from(lista))
+    const archivos = Array.from(lista).filter(archivoDentroDelLimite)
+    if (archivos.length) subirSinExpediente.mutate(archivos)
     if (inputArchivos.current) inputArchivos.current.value = ''
   }
 

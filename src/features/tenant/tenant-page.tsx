@@ -11,6 +11,7 @@ import { Campo } from '@/components/common/campo'
 import { EstadoError } from '@/components/common/estados'
 import { PageHeader } from '@/components/common/page-header'
 import { mensajeDeError } from '@/lib/api'
+import { archivoDentroDelLimite } from '@/lib/archivos'
 import { useGuardarTenant, useSubirLogoTenant, useTenant } from './hooks'
 
 const esquema = z.object({
@@ -59,7 +60,7 @@ export default function TenantPage() {
   })
 
   const elegirLogo = (archivo: File | null) => {
-    if (archivo) subirLogo.mutate(archivo)
+    if (archivo && archivoDentroDelLimite(archivo)) subirLogo.mutate(archivo)
   }
 
   const errores = formState.errors
