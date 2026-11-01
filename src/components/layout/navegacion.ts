@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarClock, FileText, FolderOpen, LayoutDashboard, Users, UserCog } from 'lucide-react'
+import { BookOpen, Building2, CalendarClock, CreditCard, FileText, FolderOpen, LayoutDashboard, Users, UserCog } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface ItemNavegacion {
@@ -33,6 +33,7 @@ export const GRUPOS: { titulo: string; items: ItemNavegacion[] }[] = [
     items: [
       { etiqueta: 'Usuarios', ruta: '/usuarios', icono: UserCog, soloAdmin: true },
       { etiqueta: 'Mi negocio', ruta: '/negocio', icono: Building2, soloAdmin: true },
+      { etiqueta: 'Mi plan', ruta: '/plan', icono: CreditCard, soloAdmin: true },
     ],
   },
 ]

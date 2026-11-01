@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Buscador } from '@/components/common/buscador'
 import { useConfirmar } from '@/components/common/confirmar'
 import { DataTable, type Columna } from '@/components/common/data-table'
-import { EstadoExpedienteBadge } from '@/components/common/etiquetas-estado'
+import { EstadoExpedienteBadge, OrigenExpedienteBadge } from '@/components/common/etiquetas-estado'
 import { PageHeader } from '@/components/common/page-header'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -70,9 +70,12 @@ export default function ExpedientesPage() {
       encabezado: 'Expediente',
       celda: (expediente) => (
         <div className="min-w-0">
-          <Link to={`/expedientes/${expediente.uuid}`} className="font-medium hover:underline">
-            {expediente.titulo}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to={`/expedientes/${expediente.uuid}`} className="font-medium hover:underline">
+              {expediente.titulo}
+            </Link>
+            <OrigenExpedienteBadge origen={expediente.origen} />
+          </div>
           <p className="text-xs text-muted-foreground">
             {expediente.codigo} · {expediente.materia || 'Sin materia'}
           </p>

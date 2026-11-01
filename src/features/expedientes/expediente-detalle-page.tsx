@@ -24,6 +24,7 @@ import { EstadoError, EstadoVacio } from '@/components/common/estados'
 import {
   EstadoEventoBadge,
   EstadoExpedienteBadge,
+  OrigenExpedienteBadge,
   TipoEventoBadge,
 } from '@/components/common/etiquetas-estado'
 import { PageHeader } from '@/components/common/page-header'
@@ -194,6 +195,7 @@ export default function ExpedienteDetallePage() {
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-foreground">{expediente.codigo}</span>
             <EstadoExpedienteBadge estado={expediente.estado} />
+            <OrigenExpedienteBadge origen={expediente.origen} />
             <Link to={`/clientes/${expediente.cliente?.uuid}`} className="hover:underline">
               {expediente.cliente?.nombre}
             </Link>

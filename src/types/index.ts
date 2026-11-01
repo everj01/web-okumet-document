@@ -106,6 +106,9 @@ export type ClientePayload = Omit<Cliente, 'id' | 'uuid' | 'expedientes_count' |
 
 export type EstadoExpediente = 'abierto' | 'en_tramite' | 'archivado' | 'cerrado'
 
+// 'sinoe' = creado por la extensión al sincronizar desde SINOE, no manualmente por el usuario
+export type OrigenExpediente = 'manual' | 'sinoe'
+
 export interface Movimiento {
   id: number
   uuid: string
@@ -124,6 +127,7 @@ export interface Expediente {
   materia: string | null
   juzgado: string | null
   estado: EstadoExpediente
+  origen: OrigenExpediente
   anio: number
   fecha_inicio: string
   fecha_cierre: string | null
@@ -349,4 +353,40 @@ export interface ExportacionPayload {
   fecha_inicio: string | null
   fecha_fin: string | null
   expediente_ids: number[]
+}
+
+export interface Plan {
+  id: number
+  nombre: string
+  descripcion: string | null
+  precio: number
+  limite_usuarios: number
+  limite_llamadas_claude: number
+  limite_almacenamiento_mb: number
+  activo: boolean
+}
+
+export type PlanPayload = Omit<Plan, 'id'>
+
+export type EstadoSuscripcion = 'activa' | 'vencida' | 'cancelada'
+
+export interface Suscripcion {
+  id: number
+  plan: Plan
+  estado: EstadoSuscripcion
+  inicia_en: string
+  termina_en: string | null
+  // cuándo pasó a 'vencida'; con eso + 5 días se calcula si ya debería bloquear
+  vencida_en: string | null
+  bloqueada: boolean
+}
+
+// Resumen de GET /api/suscripcion: plan + uso del tenant, y si el acceso está
+// bloqueado (Free vencido, o gracia de 5 días de un plan pagado agotada).
+export interface MiPlan {
+  plan: Plan
+  suscripcion: Suscripcion
+  bloqueado: boolean
+  almacenamiento: AlmacenamientoUso
+  ia: ClaudeUso
 }

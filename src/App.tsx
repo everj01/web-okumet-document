@@ -35,6 +35,8 @@ const UsuariosPage = lazy(() => import('./features/usuarios/usuarios-page'))
 const PerfilPage = lazy(() => import('./features/perfil/perfil-page'))
 const TenantPage = lazy(() => import('./features/tenant/tenant-page'))
 const ConfiguracionPage = lazy(() => import('./features/configuracion/configuracion-page'))
+const MiPlanPage = lazy(() => import('./features/planes/mi-plan-page'))
+const PlanesSaPage = lazy(() => import('./features/sistema-admin/planes-sa-page'))
 
 function usePrecargaVistas() {
   useEffect(() => {
@@ -82,6 +84,7 @@ export function App() {
                   <Route path="auditoria" element={<AuditoriaSaPage />} />
                   <Route path="reportes" element={<ReportesSaPage />} />
                   <Route path="reportes-fallos" element={<ReportesFallosSaPage />} />
+                  <Route path="planes" element={<PlanesSaPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<Navigate to="/sistema_admin" replace />} />
@@ -110,6 +113,7 @@ export function App() {
           <Route path="/agenda" element={<AgendaPage />} />
           <Route path="/biblioteca" element={<BibliotecaPage />} />
           <Route path="/perfil" element={<PerfilPage />} />
+          <Route path="/plan" element={<MiPlanPage />} />
 
           <Route element={<RutaSoloAdmin />}>
             <Route path="/usuarios" element={<UsuariosPage />} />

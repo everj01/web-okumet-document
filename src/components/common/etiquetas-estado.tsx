@@ -1,11 +1,24 @@
+import { Satellite } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { ESTADOS_EVENTO, ESTADOS_EXPEDIENTE, TIPOS_EVENTO } from '@/lib/etiquetas'
-import type { EstadoEvento, EstadoExpediente, TipoEvento } from '@/types'
+import type { EstadoEvento, EstadoExpediente, OrigenExpediente, TipoEvento } from '@/types'
 
 export function EstadoExpedienteBadge({ estado }: { estado: EstadoExpediente }) {
   const dato = ESTADOS_EXPEDIENTE[estado]
 
   return <Badge variant={dato?.variante ?? 'neutral'}>{dato?.texto ?? estado}</Badge>
+}
+
+// Solo se muestra cuando viene de la extensión; un expediente manual no lleva badge.
+export function OrigenExpedienteBadge({ origen }: { origen: OrigenExpediente }) {
+  if (origen !== 'sinoe') return null
+
+  return (
+    <Badge variant="info">
+      <Satellite />
+      SINOE
+    </Badge>
+  )
 }
 
 export function TipoEventoBadge({ tipo }: { tipo: TipoEvento }) {

@@ -2,6 +2,7 @@ import {
   Building2,
   Bug,
   CalendarClock,
+  CreditCard,
   FileSpreadsheet,
   Folder,
   LayoutDashboard,
@@ -22,6 +23,7 @@ export interface ItemNavSA {
 export const NAV_SA: ItemNavSA[] = [
   { etiqueta: 'Dashboard', ruta: '', icono: LayoutDashboard },
   { etiqueta: 'Negocios', ruta: 'tenants', icono: Building2 },
+  { etiqueta: 'Planes', ruta: 'planes', icono: CreditCard },
   { etiqueta: 'Usuarios', ruta: 'usuarios', icono: UserRound },
   { etiqueta: 'Clientes', ruta: 'clientes', icono: Users },
   { etiqueta: 'Expedientes', ruta: 'expedientes', icono: Folder },

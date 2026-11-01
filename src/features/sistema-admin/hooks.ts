@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { mensajeDeError } from '@/lib/api'
+import type { PlanPayload } from '@/types'
 import {
   sistemaAdminApi,
   type FiltroLogs,
@@ -93,6 +94,42 @@ export function useResolverReporteFalloSA() {
       toast.success('Respuesta enviada', { description: 'El usuario la va a ver en sus notificaciones.' })
     },
     onError: (error) => toast.error('No se pudo enviar la respuesta', { description: mensajeDeError(error) }),
+  })
+}
+
+export function usePlanesSA() {
+  return useQuery({
+    queryKey: ['sistema-admin', 'planes'],
+    queryFn: sistemaAdminApi.planes,
+  })
+}
+
+export function useGuardarPlanSA(id?: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (datos: PlanPayload) =>
+      id ? sistemaAdminApi.actualizarPlan(id, datos) : sistemaAdminApi.crearPlan(datos),
+    onSuccess: (plan) => {
+      queryClient.invalidateQueries({ queryKey: ['sistema-admin', 'planes'] })
+      toast.success(id ? 'Plan actualizado' : 'Plan creado', { description: plan.nombre })
+    },
+    onError: (error) => toast.error('No se pudo guardar', { description: mensajeDeError(error) }),
+  })
+}
+
+export function useVencerSuscripcionSA() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (tenantId: number) => sistemaAdminApi.vencerSuscripcion(tenantId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sistema-admin', 'tenants'] })
+      toast.success('Suscripción marcada como vencida', {
+        description: 'El negocio tiene 5 días de gracia antes de bloquearse.',
+      })
+    },
+    onError: (error) => toast.error('No se pudo vencer la suscripción', { description: mensajeDeError(error) }),
   })
 }
 

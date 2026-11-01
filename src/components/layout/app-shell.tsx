@@ -5,6 +5,7 @@ import { useCanalAgenda } from '@/features/agenda/use-canal-agenda'
 import { VerificacionGate } from '@/features/auth/verificacion-gate'
 import { useCanalUsuario } from '@/features/notificaciones/use-canal-usuario'
 import { CompletarDatosAlerta } from '@/features/perfil/completar-datos-alerta'
+import { SuscripcionGate } from '@/features/planes/suscripcion-gate'
 import { useSidebarColapsado } from '@/hooks/use-sidebar-colapsado'
 import { cn } from '@/lib/utils'
 import { Sidebar } from './sidebar'
@@ -27,6 +28,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh">
       <VerificacionGate />
+      <SuscripcionGate />
       <CompletarDatosAlerta />
       <aside
         className={cn(

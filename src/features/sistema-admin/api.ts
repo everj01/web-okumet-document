@@ -1,5 +1,5 @@
 import { api, apiBlob } from '@/lib/api'
-import type { Cliente, Expediente, Evento, Paginado, Tenant, Usuario } from '@/types'
+import type { Cliente, Expediente, Evento, Paginado, Plan, PlanPayload, Suscripcion, Tenant, Usuario } from '@/types'
 import type { EstadoReporteFallo, MotivoReporteFallo, ReporteFallo } from '@/features/reportes-fallos/api'
 
 const CLAVE = 'okd_sa_gate'
@@ -239,4 +239,25 @@ export const sistemaAdminApi = {
       body: { respuesta },
       token: leerTokenSA(),
     }).then((r) => r.data),
+
+  planes: () => api<{ data: Plan[] }>('/sistema-admin/planes', { token: leerTokenSA() }).then((r) => r.data),
+
+  crearPlan: (datos: PlanPayload) =>
+    api<{ data: Plan }>('/sistema-admin/planes', { method: 'POST', body: datos, token: leerTokenSA() }).then(
+      (r) => r.data,
+    ),
+
+  actualizarPlan: (id: number, datos: PlanPayload) =>
+    api<{ data: Plan }>(`/sistema-admin/planes/${id}`, { method: 'PUT', body: datos, token: leerTokenSA() }).then(
+      (r) => r.data,
+    ),
+
+  suscripcionDeTenant: (tenantId: number) =>
+    api<Suscripcion>(`/sistema-admin/tenants/${tenantId}/suscripcion`, { token: leerTokenSA() }),
+
+  vencerSuscripcion: (tenantId: number) =>
+    api<Suscripcion>(`/sistema-admin/tenants/${tenantId}/suscripcion/vencer`, {
+      method: 'POST',
+      token: leerTokenSA(),
+    }),
 }
