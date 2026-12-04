@@ -4,7 +4,6 @@ import { esLimiteClaudeExcedido, mensajeDeError } from '@/lib/api'
 import type { Documento, EtiquetaPayload } from '@/types'
 import { documentosApi, documentosKeys, etiquetasApi, type FiltroDocumentos } from './api'
 
-// al tope de llamadas a Claude, refresca el indicador de uso para que se vea bloqueado de inmediato
 function onErrorIa(error: unknown, queryClient: QueryClient) {
   if (esLimiteClaudeExcedido(error)) queryClient.invalidateQueries({ queryKey: ['claude-uso'] })
 }
@@ -25,7 +24,6 @@ export function useDocumento(uuid: string | undefined) {
   })
 }
 
-// El PDF se guarda en caché para no volver a descargarlo al regresar a la vista.
 export function useArchivo(uuid: string | undefined) {
   return useQuery({
     queryKey: documentosKeys.archivo(uuid ?? ''),
@@ -186,7 +184,6 @@ export function useEliminarEtiqueta() {
   })
 }
 
-// llamada costosa: solo corre con el diálogo abierto y nunca se revalida sola (staleTime: Infinity)
 export function useExtraccion(documentoUuid: string, activo: boolean) {
   const queryClient = useQueryClient()
 

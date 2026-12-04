@@ -11,7 +11,6 @@ export function useCrearExportacion() {
   })
 }
 
-// Mientras está pendiente/procesando se consulta cada 3s; al terminar (o fallar) se detiene sola.
 export function useExportacion(uuid: string | undefined) {
   return useQuery({
     queryKey: exportacionesKeys.detalle(uuid ?? ''),
@@ -21,7 +20,6 @@ export function useExportacion(uuid: string | undefined) {
       const estado = query.state.data?.estado
       return estado === 'completado' || estado === 'fallido' ? false : 3000
     },
-    // el backup puede tardar minutos: sigue consultando aunque el usuario cambie de pestaña
     refetchIntervalInBackground: true,
   })
 }

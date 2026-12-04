@@ -1,20 +1,19 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router'
-import { ChevronsLeft, ChevronsRight, HardDrive, Scale, Sparkles } from 'lucide-react'
+import { NavLink, Link } from 'react-router'
+import { ChevronsLeft, ChevronsRight, CreditCard, HardDrive, Scale, Sparkles } from 'lucide-react'
 import { useAlmacenamientoUso } from '@/features/almacenamiento/hooks'
 import { useAuth } from '@/features/auth/auth-context'
+import { useMiPlan } from '@/features/planes/hooks'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { mbLegible } from '@/lib/formato'
 import { GRUPOS } from './navegacion'
 import { NovedadesModal } from './novedades-modal'
 import { cn } from '@/lib/utils'
 
-// mismo umbral que ya se usa para el aviso de créditos de IA: no molesta hasta que de verdad importa
 const UMBRAL_ADVERTENCIA = 0.9
 
 interface Props {
   onNavegar?: () => void
-  // Solo aplica en la versión fija de escritorio; el panel móvil siempre va expandido.
   colapsado?: boolean
   onAlternarColapso?: () => void
 }
@@ -25,6 +24,7 @@ export function Sidebar({ onNavegar, colapsado = false, onAlternarColapso }: Pro
   const nombreNegocio = tenant?.nombre_comercial
   const [novedadesAbierto, setNovedadesAbierto] = useState(false)
   const { data: almacenamiento } = useAlmacenamientoUso()
+  const { data: miPlan } = useMiPlan()
 
   const porcentajeAlmacenamiento =
     almacenamiento?.limite_mb ? Math.min(100, (almacenamiento.usado_mb / almacenamiento.limite_mb) * 100) : 0
@@ -132,11 +132,48 @@ export function Sidebar({ onNavegar, colapsado = false, onAlternarColapso }: Pro
           })}
         </nav>
 
-        <div className={cn('flex items-center justify-between gap-1 px-3 py-2', colapsado && 'flex-col-reverse')}>
+        {esAdmin && miPlan ? (
+          colapsado ? (
+            <div className="flex justify-center border-t border-white/10 py-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to="/plan"
+                    className="rounded-lg p-2 text-sidebar-foreground/60 transition-colors hover:text-white"
+                    aria-label={`Plan ${miPlan.plan.nombre}`}
+                  >
+                    <CreditCard className="size-4" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">Plan {miPlan.plan.nombre}</TooltipContent>
+              </Tooltip>
+            </div>
+          ) : (
+            <Link
+              to="/plan"
+              className="mx-3 mt-1 flex items-center justify-between gap-2 rounded-lg border-t-0 bg-white/5 px-3 py-2 text-xs transition-colors hover:bg-white/10"
+            >
+              <span className="flex items-center gap-1.5 text-sidebar-foreground/70">
+                <CreditCard className="size-3.5" />
+                Plan {miPlan.plan.nombre}
+              </span>
+              {miPlan.bloqueado ? (
+                <span className="font-medium text-destructive">Vencido</span>
+              ) : miPlan.suscripcion.estado === 'vencida' ? (
+                <span className="font-medium text-warning">En gracia</span>
+              ) : null}
+            </Link>
+          )
+        ) : null}
+
+        <div className="border-t border-white/10 px-3 py-2">
           <button
             type="button"
             onClick={() => setNovedadesAbierto(true)}
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] text-sidebar-foreground/60 transition-colors hover:text-white"
+            className={cn(
+              'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent/60 hover:text-white',
+              colapsado && 'justify-center',
+            )}
             title="Ver novedades"
             aria-label="Ver novedades"
           >
@@ -148,11 +185,15 @@ export function Sidebar({ onNavegar, colapsado = false, onAlternarColapso }: Pro
             <button
               type="button"
               onClick={onAlternarColapso}
-              className="rounded-lg p-1.5 text-sidebar-foreground/60 transition-colors hover:text-white"
+              className={cn(
+                'mt-0.5 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-white',
+                colapsado && 'justify-center',
+              )}
               title={colapsado ? 'Expandir menú' : 'Reducir menú'}
               aria-label={colapsado ? 'Expandir menú' : 'Reducir menú'}
             >
-              {colapsado ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
+              {colapsado ? <ChevronsRight className="size-3.5 shrink-0" /> : <ChevronsLeft className="size-3.5 shrink-0" />}
+              {colapsado ? null : 'Reducir menú'}
             </button>
           ) : null}
         </div>

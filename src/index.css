@@ -3,10 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
-  Identidad de OKD: azul tinta para la navegación, ámbar como acento
-  y una base cálida en lugar del gris frío típico de los paneles.
-*/
 :root {
   --radius: 0.75rem;
 
@@ -37,7 +33,6 @@
   --sidebar-accent: oklch(0.33 0.05 266);
   --sidebar-ring: oklch(0.83 0.13 82);
 
-  /* Paleta de gráficos (dataviz): orden fijo, validado para daltonismo */
   --chart-series-1: #2a78d6;
   --chart-series-2: #eb6834;
   --chart-series-3: #1baf7a;
@@ -140,7 +135,6 @@
   @apply rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)];
 }
 
-/* Entrada suave de listas y tarjetas, sin exagerar */
 @keyframes aparecer {
   from {
     opacity: 0;

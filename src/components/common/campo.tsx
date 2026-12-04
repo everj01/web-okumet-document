@@ -8,7 +8,6 @@ interface Props {
   obligatorio?: boolean
   className?: string
   children: React.ReactNode
-  // algo corto al otro extremo de la etiqueta, ej. un link "¿Olvidaste tu contraseña?"
   extra?: React.ReactNode
 }
 

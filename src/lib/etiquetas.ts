@@ -36,7 +36,6 @@ export const TIPOS_PERSONA = [
 
 export const TIPOS_DOCUMENTO = ['DNI', 'RUC', 'CE', 'PASAPORTE'] as const
 
-// orden sugerido por la abogada para la línea de tiempo de un proceso típico
 export const TITULOS_MOVIMIENTO = [
   'Notificación de demanda',
   'Audiencia',
@@ -52,13 +51,11 @@ export const TITULOS_MOVIMIENTO = [
 
 export const OTRO_TITULO_MOVIMIENTO = 'Otros'
 
-// los movimientos que registra el propio sistema (no una persona) llegan con este valor
 export const REGISTRADO_POR_SISTEMA = 'Sistema'
 
 export const opciones = <T extends string>(mapa: Record<T, { texto: string }>) =>
   (Object.keys(mapa) as T[]).map((valor) => ({ valor, texto: mapa[valor].texto }))
 
-// paleta fija para que las etiquetas de documentos se vean consistentes aunque el color lo elija el usuario
 export const COLORES_ETIQUETA = [
   { valor: '#FBCFE8', texto: 'Rosa' },
   { valor: '#FDE68A', texto: 'Ámbar' },

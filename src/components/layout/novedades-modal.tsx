@@ -2,7 +2,6 @@ import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
-// Resumen corto a mano; actualízalo cuando se agregue algo nuevo que valga la pena contar.
 const NOVEDADES = [
   'Sube documentos sin ligarlos a un expediente todavía y asígnalos después con IA, uno por uno, desde Documentos.',
   'Límite de almacenamiento por negocio, con aviso en tu perfil cuando se acerca al tope.',

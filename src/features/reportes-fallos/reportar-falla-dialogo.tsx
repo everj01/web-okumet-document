@@ -37,8 +37,6 @@ export function ReportarFallaDialogo({ abierto, onAbierto, captura }: Props) {
   const enviar = useEnviarReporteFallo()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-  // crear y revocar en el mismo efecto: con createObjectURL en useMemo, el doble-invocado de
-  // StrictMode en desarrollo revocaba la URL justo después de crearla y la imagen quedaba rota
   useEffect(() => {
     if (!captura) {
       setPreviewUrl(null)

@@ -9,7 +9,6 @@ export function useNotificaciones(pagina: number) {
   })
 }
 
-// se actualiza en tiempo real por el canal del usuario; esto es solo la carga inicial
 export function useResumenNotificaciones() {
   return useQuery({
     queryKey: notificacionesKeys.resumen(),

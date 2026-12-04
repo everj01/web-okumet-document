@@ -7,7 +7,6 @@ interface Props {
   className?: string
 }
 
-// Ícono genérico en vez de iniciales: más neutro cuando el usuario todavía no subió una foto.
 export function AvatarUsuario({ fotoUrl, nombre, className }: Props) {
   return (
     <Avatar className={className}>

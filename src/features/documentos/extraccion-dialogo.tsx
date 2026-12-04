@@ -32,7 +32,6 @@ const ETIQUETAS: Record<CampoExtraible, string> = {
   fecha_inicio: 'Fecha de inicio',
 }
 
-// Mismos topes que el formulario de expediente, para no marcar como aplicable algo que fallaría al guardar
 const LIMITES: Record<CampoExtraible, number> = {
   codigo: 60,
   titulo: 180,
@@ -93,7 +92,6 @@ export function ExtraccionDialogo({ abierto, onAbierto, documentoUuid, expedient
   const { data: expediente } = useExpediente(expedienteUuid)
   const guardar = useGuardarExpediente(expedienteUuid)
 
-  // null = aún no tocado, se usa la sugerencia derivada de las filas
   const [marcados, setMarcados] = useState<CampoExtraible[] | null>(null)
 
   const extraccion = consulta.data
@@ -121,7 +119,6 @@ export function ExtraccionDialogo({ abierto, onAbierto, documentoUuid, expedient
     })
   }, [extraccion, expediente])
 
-  // Solo se marca por defecto lo que rellena un hueco y no es confianza baja; sobrescribir un dato existente es decisión del abogado
   const sugeridos = useMemo(
     () => filas.filter((fila) => fila.situacion === 'vacio' && fila.confianza !== 'baja').map((f) => f.campo),
     [filas],

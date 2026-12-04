@@ -61,7 +61,6 @@ interface Props {
   abierto: boolean
   onAbierto: (abierto: boolean) => void
   cliente?: Cliente | null
-  // solo aplica al crear: prellena el formulario (ej. datos detectados de un PDF)
   datosIniciales?: { nombre?: string; numero_documento?: string }
   onGuardado?: (cliente: Cliente) => void
 }
@@ -101,7 +100,6 @@ export function ClienteDialogo({ abierto, onAbierto, cliente, datosIniciales, on
     )
   }
 
-  // Persona jurídica solo puede documentarse con RUC: se fuerza al cambiar el tipo de persona
   useEffect(() => {
     if (tipoPersona === 'juridica' && watch('tipo_documento') !== 'RUC') {
       setValue('tipo_documento', 'RUC', { shouldValidate: true })

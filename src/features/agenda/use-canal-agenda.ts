@@ -6,12 +6,10 @@ interface PayloadEvento {
   accion: 'creado' | 'actualizado' | 'eliminado'
 }
 
-// Eventos de agenda sueltos (sin expediente) de cualquier abogado del estudio.
 export function useCanalAgenda() {
   const queryClient = useQueryClient()
 
   useEffect(() => {
-    // conectarEcho() es idempotente, por si auth-context aún no abrió la conexión
     const echo = conectarEcho()
 
     if (!echo) return

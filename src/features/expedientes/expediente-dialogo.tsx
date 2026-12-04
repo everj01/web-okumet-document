@@ -31,7 +31,6 @@ import { cn } from '@/lib/utils'
 import type { EstadoExpediente, Expediente, ParteExtraida } from '@/types'
 import { useGuardarExpediente } from './hooks'
 
-// sin tildes, sin mayúsculas ni espacios de más: evita que un acento o un espacio extra rompa la coincidencia
 function normalizar(texto: string) {
   return texto
     .normalize('NFD')
@@ -40,7 +39,6 @@ function normalizar(texto: string) {
     .toLowerCase()
 }
 
-// la IA siempre manda solo dígitos; el cliente pudo registrarse con espacios o guiones en el número
 function soloDigitos(texto: string) {
   return texto.replace(/\D/g, '')
 }
@@ -121,7 +119,6 @@ export function ExpedienteDialogo({ abierto, onAbierto, expediente, clienteFijo 
         const campos = extraccion.campos
         let detectados = 0
 
-        // una por nombre: el mismo interviniente puede aparecer citado varias veces en el documento
         const partesUnicas = new Map(extraccion.partes.map((parte) => [normalizar(parte.nombre), parte]))
         setPartesDetectadas(Array.from(partesUnicas.values()))
 
@@ -154,7 +151,6 @@ export function ExpedienteDialogo({ abierto, onAbierto, expediente, clienteFijo 
     })
   }
 
-  // primero por documento (más confiable), si no aparece o no hay match, por nombre
   const elegirParte = (parte: ParteExtraida) => {
     const clientes = catalogos?.clientes ?? []
 
@@ -175,7 +171,6 @@ export function ExpedienteDialogo({ abierto, onAbierto, expediente, clienteFijo 
 
   const fechaInicio = watch('fecha_inicio')
 
-  // autocompleta el año desde la fecha de inicio solo al crear; al editar se respeta el valor guardado
   useEffect(() => {
     if (expediente || !fechaInicio || formState.dirtyFields.anio) return
 

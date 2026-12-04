@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/auth-context'
 import { conectarEcho } from '@/lib/echo'
 
-// el canal ya aplica la misma visibilidad que la API REST (admin/asistente ven todos, un abogado solo los suyos)
 export function useCanalListaExpedientes() {
   const { usuario, rol } = useAuth()
   const queryClient = useQueryClient()

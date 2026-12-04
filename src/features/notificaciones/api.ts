@@ -2,7 +2,6 @@ import { api } from '@/lib/api'
 import type { Notificacion, Paginado, ResumenNotificaciones } from '@/types'
 
 export const notificacionesApi = {
-  // el popover de la campana no pagina: siempre trae como máximo `porPagina` (tope 30)
   listar: (pagina: number, porPagina = 30) =>
     api<Paginado<Notificacion>>('/notificaciones', { params: { page: pagina, por_pagina: porPagina } }),
 

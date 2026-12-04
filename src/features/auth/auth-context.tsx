@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api, borrarToken, guardarToken, leerToken } from '@/lib/api'
 import { conectarEcho, desconectarEcho } from '@/lib/echo'
 import { queryClient } from '@/lib/query-client'
-import type { Usuario } from '@/types'
+import type { AceptarInvitacionPayload, Usuario } from '@/types'
+import { invitacionesApi } from './api'
 
 const CLAVE_USUARIO = 'okd_usuario'
 
@@ -23,6 +24,7 @@ interface ValorAuth {
   puedeEliminar: boolean
   iniciarSesion: (email: string, password: string) => Promise<void>
   registrar: (datos: RegistroPayload) => Promise<void>
+  aceptarInvitacion: (token: string, datos: AceptarInvitacionPayload) => Promise<void>
   cerrarSesion: () => void
   actualizarUsuario: (usuario: Usuario) => void
 }
@@ -46,11 +48,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     borrarToken()
     localStorage.removeItem(CLAVE_USUARIO)
     setUsuario(null)
-    // Evita que el siguiente usuario en esta máquina vea caché de esta sesión
     queryClient.clear()
   }, [])
 
-  // api.ts avisa si el token caducó en el servidor; aquí se limpia la sesión
   useEffect(() => {
     const manejar = () => cerrarSesion()
     window.addEventListener('okd:sesion-expirada', manejar)
@@ -58,8 +58,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('okd:sesion-expirada', manejar)
   }, [cerrarSesion])
 
-  // El usuario queda cacheado en localStorage desde el login; esto lo refresca con lo
-  // que haya en la BD (p. ej. si lo editaron desde "Usuarios" en vez de "Mi perfil").
   useEffect(() => {
     if (!leerToken()) return
 
@@ -106,6 +104,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUsuario(respuesta.usuario)
   }, [])
 
+  const aceptarInvitacion = useCallback(async (token: string, datos: AceptarInvitacionPayload) => {
+    const respuesta = await invitacionesApi.aceptar(token, datos)
+
+    guardarToken(respuesta.token)
+    localStorage.setItem(CLAVE_USUARIO, JSON.stringify(respuesta.usuario))
+    setUsuario(respuesta.usuario)
+  }, [])
+
   const valor = useMemo<ValorAuth>(() => {
     const rol = usuario?.rol?.nombre ?? ''
 
@@ -117,14 +123,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       puedeEliminar: rol === 'admin' || rol === 'abogado',
       iniciarSesion,
       registrar,
+      aceptarInvitacion,
       cerrarSesion: () => {
-        // si el logout en el backend falla, igual se cierra la sesión local
         api('/logout', { method: 'POST' }).catch(() => undefined)
         cerrarSesion()
       },
       actualizarUsuario,
     }
-  }, [usuario, iniciarSesion, registrar, cerrarSesion, actualizarUsuario])
+  }, [usuario, iniciarSesion, registrar, aceptarInvitacion, cerrarSesion, actualizarUsuario])
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

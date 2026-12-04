@@ -9,7 +9,6 @@ export function EstadoExpedienteBadge({ estado }: { estado: EstadoExpediente }) 
   return <Badge variant={dato?.variante ?? 'neutral'}>{dato?.texto ?? estado}</Badge>
 }
 
-// Solo se muestra cuando viene de la extensión; un expediente manual no lleva badge.
 export function OrigenExpedienteBadge({ origen }: { origen: OrigenExpediente }) {
   if (origen !== 'sinoe') return null
 

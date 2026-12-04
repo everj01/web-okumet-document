@@ -5,15 +5,19 @@ import { Eye, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Buscador } from '@/components/common/buscador'
+import { CardGrid } from '@/components/common/card-grid'
 import { useConfirmar } from '@/components/common/confirmar'
 import { DataTable, type Columna } from '@/components/common/data-table'
 import { ActivoBadge } from '@/components/common/etiquetas-estado'
 import { PageHeader } from '@/components/common/page-header'
+import { ToggleVista } from '@/components/common/toggle-vista'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useVistaLista } from '@/hooks/use-vista-lista'
 import { mensajeDeError } from '@/lib/api'
 import type { Cliente } from '@/types'
 import { clientesApi, clientesKeys } from './api'
+import { ClienteCard } from './cliente-card'
 import { ClienteDialogo } from './cliente-dialogo'
 import { useClientes, useEliminarCliente } from './hooks'
 
@@ -21,6 +25,7 @@ export default function ClientesPage() {
   const { puedeEliminar } = useAuth()
   const confirmar = useConfirmar()
   const queryClient = useQueryClient()
+  const { vista, setVista } = useVistaLista()
 
   const [buscar, setBuscar] = useState('')
   const [pagina, setPagina] = useState(1)
@@ -154,34 +159,76 @@ export default function ClientesPage() {
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="border-b border-border p-4">
-          <Buscador
-            valor={buscar}
-            onCambiar={(valor) => {
-              setBuscar(valor)
-              setPagina(1)
-            }}
-            placeholder="Buscar por nombre, documento o correo"
-            className="max-w-md"
-          />
-        </div>
+      <Card className="flex flex-wrap items-center gap-3 p-4">
+        <Buscador
+          valor={buscar}
+          onCambiar={(valor) => {
+            setBuscar(valor)
+            setPagina(1)
+          }}
+          placeholder="Buscar por nombre, documento o correo"
+          className="w-full max-w-md sm:flex-1"
+        />
+        <ToggleVista vista={vista} onCambiar={setVista} />
+      </Card>
 
-        <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
-          <DataTable
-            columnas={columnas}
-            filas={data?.data ?? []}
-            claveFila={(cliente) => cliente.id}
+      <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
+        {vista === 'tabla' ? (
+          <Card className="overflow-hidden">
+            <DataTable
+              columnas={columnas}
+              filas={data?.data ?? []}
+              claveFila={(cliente) => cliente.id}
+              cargando={isPending}
+              error={error ? mensajeDeError(error) : null}
+              onReintentar={() => refetch()}
+              onFilaHover={(cliente) =>
+                queryClient.prefetchQuery({
+                  queryKey: clientesKeys.detalle(cliente.uuid),
+                  queryFn: () => clientesApi.obtener(cliente.uuid),
+                })
+              }
+              filaClassName={(cliente) => (cliente.activo ? undefined : 'opacity-50')}
+              vacio={{
+                icono: Users,
+                titulo: busqueda ? 'Sin resultados' : 'Aún no hay clientes',
+                descripcion: busqueda
+                  ? 'Prueba con otro nombre o número de documento.'
+                  : 'Registra el primer cliente para empezar a crear expedientes.',
+                accion: busqueda ? undefined : (
+                  <Button onClick={abrirNuevo} variant="outline">
+                    <Plus className="size-4" />
+                    Nuevo cliente
+                  </Button>
+                ),
+              }}
+              paginacion={
+                data
+                  ? {
+                      pagina: data.meta.current_page,
+                      porPagina: data.meta.per_page,
+                      total: data.meta.total,
+                      onCambiar: setPagina,
+                    }
+                  : undefined
+              }
+            />
+          </Card>
+        ) : (
+          <CardGrid
+            items={data?.data ?? []}
+            claveItem={(cliente) => cliente.id}
+            render={(cliente) => (
+              <ClienteCard
+                cliente={cliente}
+                puedeEliminar={puedeEliminar}
+                onEditar={() => abrirEdicion(cliente)}
+                onEliminar={() => pedirEliminar(cliente)}
+              />
+            )}
             cargando={isPending}
             error={error ? mensajeDeError(error) : null}
             onReintentar={() => refetch()}
-            onFilaHover={(cliente) =>
-              queryClient.prefetchQuery({
-                queryKey: clientesKeys.detalle(cliente.uuid),
-                queryFn: () => clientesApi.obtener(cliente.uuid),
-              })
-            }
-            filaClassName={(cliente) => (cliente.activo ? undefined : 'opacity-50')}
             vacio={{
               icono: Users,
               titulo: busqueda ? 'Sin resultados' : 'Aún no hay clientes',
@@ -206,8 +253,8 @@ export default function ClientesPage() {
                 : undefined
             }
           />
-        </div>
-      </Card>
+        )}
+      </div>
 
       <ClienteDialogo abierto={dialogoAbierto} onAbierto={setDialogoAbierto} cliente={editando} />
     </div>

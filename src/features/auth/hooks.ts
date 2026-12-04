@@ -1,7 +1,8 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ApiError, mensajeDeError } from '@/lib/api'
-import { recuperacionApi, registroApi, verificacionApi, type RestablecerPasswordPayload } from './api'
+import type { AceptarInvitacionPayload } from '@/types'
+import { invitacionesApi, recuperacionApi, registroApi, verificacionApi, type RestablecerPasswordPayload } from './api'
 import { useAuth } from './auth-context'
 
 export function useBuscarRuc() {
@@ -35,6 +36,23 @@ export function useRestablecerPassword() {
   return useMutation({
     mutationFn: (datos: RestablecerPasswordPayload) => recuperacionApi.restablecer(datos),
     onError: (error) => toast.error('No se pudo restablecer', { description: mensajeDeError(error) }),
+  })
+}
+
+export function useInvitacionPublica(token: string) {
+  return useQuery({
+    queryKey: ['invitaciones', token],
+    queryFn: () => invitacionesApi.obtener(token),
+    retry: false,
+  })
+}
+
+export function useAceptarInvitacion() {
+  const { aceptarInvitacion } = useAuth()
+
+  return useMutation({
+    mutationFn: ({ token, datos }: { token: string; datos: AceptarInvitacionPayload }) =>
+      aceptarInvitacion(token, datos),
   })
 }
 

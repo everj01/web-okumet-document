@@ -57,7 +57,6 @@ export default function ExpedienteDetallePage() {
   const [nuevaFecha, setNuevaFecha] = useState(false)
 
   if (error) {
-    // Un 403 no se arregla reintentando: el abogado no tiene este expediente asignado.
     if (error instanceof ApiError && error.status === 403) {
       return (
         <EstadoVacio

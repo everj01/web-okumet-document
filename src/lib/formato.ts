@@ -60,7 +60,6 @@ export function mbLegible(mb: number) {
   return mb < 1024 ? `${mb.toFixed(mb < 10 ? 2 : 1)} MB` : `${(mb / 1024).toFixed(2)} GB`
 }
 
-// el backend espera Y-m-d / Y-m-d H:i:s en hora local
 export function aFechaApi(valor: Date | string) {
   const fecha = valor instanceof Date ? valor : new Date(valor)
 

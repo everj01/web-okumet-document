@@ -17,8 +17,6 @@ interface Props {
 
 function construirArco(segmento: Segmento, anguloInicio: number, total: number, radio: number, radioInterno: number): Arco {
   const porcentaje = segmento.valor / total
-  // un segmento del 100% produce un arco con inicio y fin matemáticamente idénticos (no dibuja nada);
-  // se recorta una fracción mínima para que quede un círculo casi completo, invisible al ojo
   const anguloFin = anguloInicio + Math.min(porcentaje * 360, 359.99)
 
   const punto = (angulo: number, r: number) => {
@@ -37,7 +35,6 @@ function construirArco(segmento: Segmento, anguloInicio: number, total: number, 
   return { ...segmento, d, porcentaje, anguloFin }
 }
 
-// Dona con hasta 4 segmentos: identidad por color + etiqueta directa (nunca solo color).
 export function Donut({ segmentos, tamano = 160 }: Props) {
   const total = segmentos.reduce((suma, s) => suma + s.valor, 0) || 1
   const radio = tamano / 2

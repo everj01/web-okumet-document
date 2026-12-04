@@ -1,5 +1,5 @@
 import { api } from '@/lib/api'
-import type { RucResultado, Usuario } from '@/types'
+import type { AceptarInvitacionPayload, InvitacionPublica, RucResultado, Usuario } from '@/types'
 
 export const verificacionApi = {
   reenviar: () => api<void>('/verificacion/reenviar', { method: 'POST' }),
@@ -12,6 +12,13 @@ export const registroApi = {
   buscarRuc: (numero: string) => api<{ data: RucResultado }>(`/registro/ruc/${numero}`).then((r) => r.data),
 }
 
+export const invitacionesApi = {
+  obtener: (token: string) => api<InvitacionPublica>(`/invitaciones/${token}`),
+
+  aceptar: (token: string, datos: AceptarInvitacionPayload) =>
+    api<{ token: string; usuario: Usuario }>(`/invitaciones/${token}/aceptar`, { method: 'POST', body: datos }),
+}
+
 export interface RestablecerPasswordPayload {
   email: string
   token: string
@@ -20,7 +27,6 @@ export interface RestablecerPasswordPayload {
 }
 
 export const recuperacionApi = {
-  // el backend responde igual exista o no la cuenta, así que esto nunca revela si un correo está registrado
   solicitar: (email: string) => api<{ message: string }>('/password/olvide', { method: 'POST', body: { email } }),
 
   restablecer: (datos: RestablecerPasswordPayload) =>

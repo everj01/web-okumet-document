@@ -6,17 +6,21 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Buscador } from '@/components/common/buscador'
+import { CardGrid } from '@/components/common/card-grid'
 import { useConfirmar } from '@/components/common/confirmar'
 import { DataTable, type Columna } from '@/components/common/data-table'
 import { EstadoExpedienteBadge, OrigenExpedienteBadge } from '@/components/common/etiquetas-estado'
 import { PageHeader } from '@/components/common/page-header'
+import { ToggleVista } from '@/components/common/toggle-vista'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useVistaLista } from '@/hooks/use-vista-lista'
 import { mensajeDeError } from '@/lib/api'
 import { ESTADOS_EXPEDIENTE, opciones } from '@/lib/etiquetas'
 import { fechaCorta } from '@/lib/formato'
 import type { Expediente } from '@/types'
 import { expedientesApi, expedientesKeys } from './api'
+import { ExpedienteCard } from './expediente-card'
 import { ExpedienteDialogo } from './expediente-dialogo'
 import { useEliminarExpediente, useExpedientes } from './hooks'
 import { useCanalListaExpedientes } from './use-canal-lista-expedientes'
@@ -28,6 +32,7 @@ export default function ExpedientesPage() {
   const { puedeEliminar } = useAuth()
   const confirmar = useConfirmar()
   const queryClient = useQueryClient()
+  const { vista, setVista } = useVistaLista()
 
   useCanalListaExpedientes()
 
@@ -181,54 +186,102 @@ export default function ExpedientesPage() {
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap gap-3 border-b border-border p-4">
-          <Buscador
-            valor={buscar}
-            onCambiar={(valor) => {
-              setBuscar(valor)
-              setPagina(1)
-            }}
-            placeholder="Buscar por código, asunto o cliente"
-            className="w-full sm:max-w-sm"
-          />
+      <Card className="flex flex-wrap items-center gap-3 p-4">
+        <Buscador
+          valor={buscar}
+          onCambiar={(valor) => {
+            setBuscar(valor)
+            setPagina(1)
+          }}
+          placeholder="Buscar por código, asunto o cliente"
+          className="w-full sm:max-w-sm sm:flex-1"
+        />
 
-          <Select
-            value={estado}
-            onValueChange={(valor) => {
-              setEstado(valor)
-              setPagina(1)
-            }}
-          >
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODOS}>Todos los estados</SelectItem>
-              {ESTADOS.map((item) => (
-                <SelectItem key={item.valor} value={item.valor}>
-                  {item.texto}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Select
+          value={estado}
+          onValueChange={(valor) => {
+            setEstado(valor)
+            setPagina(1)
+          }}
+        >
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TODOS}>Todos los estados</SelectItem>
+            {ESTADOS.map((item) => (
+              <SelectItem key={item.valor} value={item.valor}>
+                {item.texto}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
-          <DataTable
-            columnas={columnas}
-            filas={data?.data ?? []}
-            claveFila={(expediente) => expediente.id}
+        <ToggleVista vista={vista} onCambiar={setVista} />
+      </Card>
+
+      <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
+        {vista === 'tabla' ? (
+          <Card className="overflow-hidden">
+            <DataTable
+              columnas={columnas}
+              filas={data?.data ?? []}
+              claveFila={(expediente) => expediente.id}
+              cargando={isPending}
+              error={error ? mensajeDeError(error) : null}
+              onReintentar={() => refetch()}
+              onFilaHover={(expediente) =>
+                queryClient.prefetchQuery({
+                  queryKey: expedientesKeys.detalle(expediente.uuid),
+                  queryFn: () => expedientesApi.obtener(expediente.uuid),
+                })
+              }
+              filaClassName={(expediente) => (expediente.cliente?.activo === false ? 'opacity-50' : undefined)}
+              vacio={{
+                icono: FolderOpen,
+                titulo: busqueda || estado !== TODOS ? 'Sin resultados' : 'Aún no hay expedientes',
+                descripcion:
+                  busqueda || estado !== TODOS
+                    ? 'Prueba quitando filtros o buscando otro término.'
+                    : 'Crea el primer expediente para llevar su historial y documentos.',
+                accion:
+                  busqueda || estado !== TODOS ? undefined : (
+                    <Button variant="outline" onClick={abrirNuevo}>
+                      <Plus className="size-4" />
+                      Nuevo expediente
+                    </Button>
+                  ),
+              }}
+              paginacion={
+                data
+                  ? {
+                      pagina: data.meta.current_page,
+                      porPagina: data.meta.per_page,
+                      total: data.meta.total,
+                      onCambiar: setPagina,
+                    }
+                  : undefined
+              }
+            />
+          </Card>
+        ) : (
+          <CardGrid
+            items={data?.data ?? []}
+            claveItem={(expediente) => expediente.id}
+            render={(expediente) => (
+              <ExpedienteCard
+                expediente={expediente}
+                puedeEliminar={puedeEliminar}
+                onEditar={() => {
+                  setEditando(expediente)
+                  setDialogoAbierto(true)
+                }}
+                onEliminar={() => pedirEliminar(expediente)}
+              />
+            )}
             cargando={isPending}
             error={error ? mensajeDeError(error) : null}
             onReintentar={() => refetch()}
-            onFilaHover={(expediente) =>
-              queryClient.prefetchQuery({
-                queryKey: expedientesKeys.detalle(expediente.uuid),
-                queryFn: () => expedientesApi.obtener(expediente.uuid),
-              })
-            }
-            filaClassName={(expediente) => (expediente.cliente?.activo === false ? 'opacity-50' : undefined)}
             vacio={{
               icono: FolderOpen,
               titulo: busqueda || estado !== TODOS ? 'Sin resultados' : 'Aún no hay expedientes',
@@ -255,8 +308,8 @@ export default function ExpedientesPage() {
                 : undefined
             }
           />
-        </div>
-      </Card>
+        )}
+      </div>
 
       <ExpedienteDialogo abierto={dialogoAbierto} onAbierto={setDialogoAbierto} expediente={editando} />
     </div>

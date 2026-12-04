@@ -3,11 +3,9 @@ import type { LucideIcon } from 'lucide-react'
 
 interface EstiloTipo {
   icono: LucideIcon
-  // círculo del ícono + franja lateral del card
   clase: string
 }
 
-// Un color/ícono fijo por tipo para que el usuario distinga de un vistazo qué notificación es cuál.
 const ESTILOS: Record<string, EstiloTipo> = {
   exportacion_completada: { icono: Download, clase: 'text-success bg-success/10' },
   reporte_completado: { icono: Download, clase: 'text-success bg-success/10' },

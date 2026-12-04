@@ -12,7 +12,6 @@ export interface Columna<T> {
   celda: (fila: T) => React.ReactNode
   className?: string
   desde?: 'sm' | 'md' | 'lg'
-  // Permite ordenar por esta columna; usa `id` como campo al llamar onOrdenar
   ordenable?: boolean
 }
 
@@ -32,7 +31,6 @@ interface Props<T> {
   paginacion?: { pagina: number; porPagina: number; total: number; onCambiar: (pagina: number) => void }
   onFilaHover?: (fila: T) => void
   filaClassName?: (fila: T) => string | undefined
-  // Orden actual y callback para columnas con `ordenable`; alterna asc/desc al repetir el campo
   orden?: Orden
   onOrdenar?: (campo: string) => void
 }

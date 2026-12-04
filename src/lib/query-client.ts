@@ -4,7 +4,6 @@ import { ApiError } from './api'
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Las vistas se revisitan mucho: con esto no se repite la misma petición al volver
       staleTime: 30_000,
       gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,

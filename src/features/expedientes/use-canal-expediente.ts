@@ -13,7 +13,6 @@ export function useCanalExpediente(expedienteId: number | undefined) {
     if (!echo) return
 
     const canal = `expediente.${expedienteId}`
-    // se invalida por prefijo porque el canal solo da el id, no el uuid de la query en caché
     const refrescarExpediente = () => queryClient.invalidateQueries({ queryKey: ['expedientes', 'detalle'] })
     const refrescarListas = () => {
       queryClient.invalidateQueries({ queryKey: ['expedientes', 'lista'] })

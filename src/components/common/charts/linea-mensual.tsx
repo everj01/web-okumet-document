@@ -10,7 +10,6 @@ interface Props {
   alto?: number
 }
 
-// Línea multi-serie simple: un eje, grilla recesiva, puntos con tooltip nativo.
 export function LineaMensual({ meses, series, alto = 220 }: Props) {
   const ancho = 640
   const margen = { top: 16, right: 16, bottom: 28, left: 36 }

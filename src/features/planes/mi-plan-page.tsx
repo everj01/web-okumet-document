@@ -1,7 +1,9 @@
-import { CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2, ChevronDown } from 'lucide-react'
 import { PageHeader } from '@/components/common/page-header'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/auth-context'
 import { fechaCorta, mbLegible } from '@/lib/formato'
@@ -32,13 +34,14 @@ function BarraUso({ etiqueta, usado, limite, formatear }: { etiqueta: string; us
 export default function MiPlanPage() {
   const { esAdmin } = useAuth()
   const { data, isLoading } = useMiPlan()
-  const { data: catalogo } = useCatalogoPlanes()
+  const [verOtrosPlanes, setVerOtrosPlanes] = useState(false)
+  const { data: catalogo, isLoading: cargandoCatalogo } = useCatalogoPlanes(verOtrosPlanes)
 
   if (isLoading || !data) {
     return (
       <div className="space-y-5">
         <PageHeader titulo="Mi plan" />
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-64 w-full" />
       </div>
     )
   }
@@ -49,19 +52,23 @@ export default function MiPlanPage() {
     <div className="space-y-5">
       <PageHeader titulo="Mi plan" descripcion="Uso actual del plan de tu negocio." />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            {plan.nombre}
-            <Badge variant={suscripcion.estado === 'activa' ? 'success' : suscripcion.estado === 'vencida' ? 'danger' : 'neutral'}>
+      <Card className="border-primary/20">
+        <CardContent className="space-y-6 p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Plan actual</p>
+              <h2 className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{plan.nombre}</h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {plan.precio > 0 ? `S/ ${plan.precio.toFixed(2)} / mes` : 'Gratis'}
+              </p>
+            </div>
+            <Badge
+              variant={suscripcion.estado === 'activa' ? 'success' : suscripcion.estado === 'vencida' ? 'danger' : 'neutral'}
+            >
               {suscripcion.estado === 'activa' ? 'Activo' : suscripcion.estado === 'vencida' ? 'Vencido' : 'Cancelado'}
             </Badge>
-          </CardTitle>
-          <span className="text-sm text-muted-foreground">
-            {plan.precio > 0 ? `S/ ${plan.precio.toFixed(2)} / mes` : 'Gratis'}
-          </span>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <BarraUso etiqueta="Llamadas de IA (del negocio)" usado={ia.usado} limite={ia.limite} formatear={(n) => `${n}`} />
             <BarraUso
@@ -87,19 +94,30 @@ export default function MiPlanPage() {
         </CardContent>
       </Card>
 
-      {catalogo && catalogo.length > 0 ? (
+      {!verOtrosPlanes ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setVerOtrosPlanes(true)}>
+            <ChevronDown className="size-4" />
+            Ver otros planes
+          </Button>
+        </div>
+      ) : cargandoCatalogo ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      ) : catalogo && catalogo.length > 0 ? (
         <div>
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">Planes disponibles</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {catalogo.map((p) => (
               <Card key={p.id} className={cn(p.id === plan.id && 'border-primary')}>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between text-base">
-                    {p.nombre}
+                <CardContent className="space-y-1 p-5 text-sm text-muted-foreground">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-foreground">{p.nombre}</p>
                     {p.id === plan.id ? <CheckCircle2 className="size-4 text-primary" /> : null}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-1 text-sm text-muted-foreground">
+                  </div>
                   <p className="text-lg font-semibold text-foreground">
                     {p.precio > 0 ? `S/ ${p.precio.toFixed(2)}` : 'Gratis'}
                     {p.precio > 0 ? <span className="text-sm font-normal text-muted-foreground"> / mes</span> : null}

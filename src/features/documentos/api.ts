@@ -34,7 +34,6 @@ export const documentosApi = {
     }).then((r) => r.data)
   },
 
-  // Sube uno o varios PDFs sin ligarlos a ningún expediente todavía; no corre IA.
   subirSinExpediente: (archivos: File[]) => {
     const cuerpo = new FormData()
     archivos.forEach((archivo) => cuerpo.append('archivos[]', archivo))
@@ -42,7 +41,6 @@ export const documentosApi = {
     return api<{ data: Documento[] }>('/documentos', { method: 'POST', body: cuerpo }).then((r) => r.data)
   },
 
-  // Convierte un documento huérfano en documento del expediente indicado (ya creado con /expedientes).
   asignarExpediente: (uuid: string, expedienteId: number) =>
     api<{ data: Documento }>(`/documentos/${uuid}/asignar-expediente`, {
       method: 'POST',
@@ -61,7 +59,6 @@ export const documentosApi = {
       (r) => r.data,
     ),
 
-  // El backend guarda la extracción; `refrescar` fuerza volver a analizar y vuelve a costar.
   extraccion: (uuid: string, refrescar = false) =>
     api<{ data: Extraccion }>(`/documentos/${uuid}/extraccion`, {
       method: 'POST',
@@ -74,7 +71,6 @@ export const documentosApi = {
       body: { etiqueta_ids: etiquetaIds },
     }).then((r) => r.data),
 
-  // Analiza un PDF que todavía no se subió a ningún expediente; no persiste nada.
   extraerPrevia: (archivo: File) => {
     const cuerpo = new FormData()
     cuerpo.append('archivo', archivo)

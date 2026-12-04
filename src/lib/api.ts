@@ -29,7 +29,6 @@ export function borrarToken() {
 type Opciones = Omit<RequestInit, 'body'> & {
   body?: unknown
   params?: Record<string, unknown>
-  // para sesiones separadas (ej. sistema-admin); omitir usa el token de siempre
   token?: string | null
 }
 
@@ -60,7 +59,6 @@ export async function api<T>(
     body: esFormData ? body : body ? JSON.stringify(body) : undefined,
   })
 
-  // la sesión de sistema-admin es independiente: su 401 no debe cerrar la sesión normal
   if (respuesta.status === 401 && token && !esTokenPersonalizado) {
     borrarToken()
     window.dispatchEvent(new CustomEvent('okd:sesion-expirada'))
@@ -88,7 +86,6 @@ export async function api<T>(
   return tipo.includes('json') ? ((await respuesta.json()) as T) : (undefined as T)
 }
 
-// el archivo necesita el token, así que se descarga como blob
 export async function apiBlob(ruta: string, tokenPersonalizado?: string | null): Promise<Blob> {
   const token = tokenPersonalizado !== undefined ? tokenPersonalizado : leerToken()
 

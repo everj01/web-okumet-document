@@ -16,7 +16,6 @@ export function ProgresoExportacionModal({ uuid, onCerrar }: Props) {
   const estado = exportacion?.estado ?? 'pendiente'
   const enProceso = estado === 'pendiente' || estado === 'procesando'
 
-  // se descarga sola en cuanto el backend la deja lista
   useEffect(() => {
     if (uuid && estado === 'completado') descargar.mutate(uuid)
   }, [uuid, estado]) // eslint-disable-line react-hooks/exhaustive-deps

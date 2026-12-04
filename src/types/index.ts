@@ -82,6 +82,32 @@ export interface UsuarioPayload {
   activo: boolean
 }
 
+export interface Invitacion {
+  id: number
+  uuid: string
+  email: string
+  rol?: Rol
+  invitado_por?: string | null
+  expira_en: string
+  creado_en?: string
+}
+
+export interface InvitacionPayload {
+  email: string
+  rol_id: number
+}
+
+export interface InvitacionPublica {
+  email: string
+  tenant: { nombre_comercial: string; logo_url: string | null }
+  rol: { nombre: string }
+}
+
+export interface AceptarInvitacionPayload {
+  name: string
+  password: string
+}
+
 export type TipoPersona = 'natural' | 'juridica'
 export type TipoDocumento = 'DNI' | 'RUC' | 'CE' | 'PASAPORTE'
 
@@ -106,7 +132,6 @@ export type ClientePayload = Omit<Cliente, 'id' | 'uuid' | 'expedientes_count' |
 
 export type EstadoExpediente = 'abierto' | 'en_tramite' | 'archivado' | 'cerrado'
 
-// 'sinoe' = creado por la extensión al sincronizar desde SINOE, no manualmente por el usuario
 export type OrigenExpediente = 'manual' | 'sinoe'
 
 export interface Movimiento {
@@ -194,7 +219,6 @@ export interface HistorialDocumento {
 export interface Documento {
   id: number
   uuid: string
-  // null = huérfano: todavía no está ligado a ningún expediente
   expediente_id: number | null
   nombre: string
   tamano: number
@@ -274,7 +298,6 @@ export interface ResumenPanel {
 
 export type ConfianzaExtraccion = 'alta' | 'media' | 'baja'
 
-// Campos extraíbles de un PDF; cliente, abogado y estado son decisiones del estudio, no datos del documento
 export type CampoExtraible = 'codigo' | 'titulo' | 'materia' | 'juzgado' | 'fecha_inicio'
 
 export interface CampoExtraido {
@@ -298,14 +321,12 @@ export interface FechaClaveExtraida {
 
 export interface Extraccion {
   documento_id: number
-  // Solo trae las claves detectadas: un campo que no se encontró viene ausente.
   campos: Partial<Record<CampoExtraible, CampoExtraido>>
   partes: ParteExtraida[]
   fechas_clave: FechaClaveExtraida[]
   creado_en?: string
 }
 
-// Igual que Extraccion pero del análisis de un PDF que todavía no se guardó como Documento
 export type ExtraccionPrevia = Omit<Extraccion, 'documento_id' | 'creado_en'>
 
 export interface ClaudeUso {
@@ -316,7 +337,6 @@ export interface ClaudeUso {
   periodo: string
 }
 
-// limite_mb y restante_mb son null cuando el tenant no tiene tope de almacenamiento configurado
 export interface AlmacenamientoUso {
   usado_mb: number
   limite_mb: number | null
@@ -376,13 +396,10 @@ export interface Suscripcion {
   estado: EstadoSuscripcion
   inicia_en: string
   termina_en: string | null
-  // cuándo pasó a 'vencida'; con eso + 5 días se calcula si ya debería bloquear
   vencida_en: string | null
   bloqueada: boolean
 }
 
-// Resumen de GET /api/suscripcion: plan + uso del tenant, y si el acceso está
-// bloqueado (Free vencido, o gracia de 5 días de un plan pagado agotada).
 export interface MiPlan {
   plan: Plan
   suscripcion: Suscripcion

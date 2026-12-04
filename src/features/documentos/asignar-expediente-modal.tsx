@@ -28,7 +28,6 @@ import { cn } from '@/lib/utils'
 import type { Documento, EstadoExpediente, ParteExtraida } from '@/types'
 import { useAsignarExpediente, useExtraccion } from './hooks'
 
-// sin tildes, sin mayúsculas ni espacios de más: evita que un acento o un espacio extra rompa la coincidencia
 function normalizar(texto: string) {
   return texto
     .normalize('NFD')
@@ -37,7 +36,6 @@ function normalizar(texto: string) {
     .toLowerCase()
 }
 
-// la IA siempre manda solo dígitos; el cliente pudo registrarse con espacios o guiones en el número
 function soloDigitos(texto: string) {
   return texto.replace(/\D/g, '')
 }
@@ -71,9 +69,6 @@ interface Props {
   documentos: Documento[]
 }
 
-// Carrusel para convertir varios documentos huérfanos en expedientes (con su cliente), uno a la
-// vez: la misma lógica de "crear expediente desde un PDF con IA" que ya existe en
-// ExpedienteDialogo, pero sobre un documento que ya está subido en vez de un archivo local.
 export function AsignarExpedienteModal({ abierto, onAbierto, documentos }: Props) {
   const { data: catalogos } = useCatalogos()
   const guardarExpediente = useGuardarExpediente()
@@ -98,7 +93,6 @@ export function AsignarExpedienteModal({ abierto, onAbierto, documentos }: Props
     }
   }, [abierto])
 
-  // al cambiar de documento, limpia el formulario; si ya hay extracción en caché la precarga el efecto de abajo
   useEffect(() => {
     setPartesDetectadas([])
     reset({

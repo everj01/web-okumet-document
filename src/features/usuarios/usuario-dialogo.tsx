@@ -20,27 +20,23 @@ import { useCatalogos } from '@/features/catalogos/use-catalogos'
 import type { Usuario } from '@/types'
 import { useGuardarUsuario } from './hooks'
 
-function crearEsquema(editando: boolean) {
-  return z.object({
-    name: z.string().min(1, 'Ingresa el nombre').max(150),
-    email: z.string().min(1, 'Ingresa el correo').email('Correo no válido'),
-    password: editando
-      ? z.string().min(8, 'Mínimo 8 caracteres').or(z.literal(''))
-      : z.string().min(8, 'Mínimo 8 caracteres'),
-    rol_id: z.number().int().positive('Selecciona un rol'),
-    telefono: z.string().max(30),
-    dni: z.string().max(20),
-    colegiatura: z.string().max(20),
-    activo: z.boolean(),
-  })
-}
+const esquema = z.object({
+  name: z.string().min(1, 'Ingresa el nombre').max(150),
+  email: z.string().min(1, 'Ingresa el correo').email('Correo no válido'),
+  password: z.string().min(8, 'Mínimo 8 caracteres').or(z.literal('')),
+  rol_id: z.number().int().positive('Selecciona un rol'),
+  telefono: z.string().max(30),
+  dni: z.string().max(20),
+  colegiatura: z.string().max(20),
+  activo: z.boolean(),
+})
 
-type Formulario = z.infer<ReturnType<typeof crearEsquema>>
+type Formulario = z.infer<typeof esquema>
 
 interface Props {
   abierto: boolean
   onAbierto: (abierto: boolean) => void
-  usuario?: Usuario | null
+  usuario: Usuario | null
 }
 
 export function UsuarioDialogo({ abierto, onAbierto, usuario }: Props) {
@@ -48,7 +44,7 @@ export function UsuarioDialogo({ abierto, onAbierto, usuario }: Props) {
   const guardar = useGuardarUsuario(usuario?.uuid)
 
   const { register, handleSubmit, reset, setValue, watch, formState } = useForm<Formulario>({
-    resolver: zodResolver(crearEsquema(Boolean(usuario))),
+    resolver: zodResolver(esquema),
   })
 
   useEffect(() => {
@@ -87,7 +83,7 @@ export function UsuarioDialogo({ abierto, onAbierto, usuario }: Props) {
     <Dialog open={abierto} onOpenChange={onAbierto}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{usuario ? 'Editar usuario' : 'Nuevo usuario'}</DialogTitle>
+          <DialogTitle>Editar usuario</DialogTitle>
           <DialogDescription>El rol define qué puede ver y eliminar dentro del sistema.</DialogDescription>
         </DialogHeader>
 
@@ -100,12 +96,7 @@ export function UsuarioDialogo({ abierto, onAbierto, usuario }: Props) {
             <Input type="email" {...register('email')} aria-invalid={Boolean(errores.email)} />
           </Campo>
 
-          <Campo
-            etiqueta="Contraseña"
-            obligatorio={!usuario}
-            error={errores.password?.message}
-            ayuda={usuario ? 'Déjala vacía para no cambiarla' : 'Mínimo 8 caracteres'}
-          >
+          <Campo etiqueta="Contraseña" error={errores.password?.message} ayuda="Déjala vacía para no cambiarla">
             <Input type="password" autoComplete="new-password" {...register('password')} />
           </Campo>
 

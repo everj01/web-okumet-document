@@ -2,8 +2,6 @@ import { Lock } from 'lucide-react'
 import { useAuth } from '@/features/auth/auth-context'
 import { useMiPlan } from './hooks'
 
-// Mismo bloqueo para Free vencido (30 días, primera vez) y para la gracia de 5 días
-// agotada de un plan pagado vencido: el usuario entra normal, solo ve este aviso.
 export function SuscripcionGate() {
   const { autenticado, esAdmin } = useAuth()
   const { data } = useMiPlan()

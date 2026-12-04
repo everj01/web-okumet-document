@@ -7,17 +7,21 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Buscador } from '@/components/common/buscador'
+import { CardGrid } from '@/components/common/card-grid'
 import { DataTable, type Columna } from '@/components/common/data-table'
 import { EtiquetaChip } from '@/components/common/etiqueta-chip'
 import { PageHeader } from '@/components/common/page-header'
+import { ToggleVista } from '@/components/common/toggle-vista'
 import { useCatalogos } from '@/features/catalogos/use-catalogos'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useVistaLista } from '@/hooks/use-vista-lista'
 import { mensajeDeError } from '@/lib/api'
 import { archivoDentroDelLimite } from '@/lib/archivos'
 import { fechaCorta, pesoLegible } from '@/lib/formato'
 import type { Documento } from '@/types'
 import { AsignarExpedienteModal } from './asignar-expediente-modal'
 import { documentosApi, documentosKeys } from './api'
+import { DocumentoCard } from './documento-card'
 import { useDocumentos, useSubirDocumentosSinExpediente } from './hooks'
 
 const TODAS = 'todas'
@@ -25,6 +29,7 @@ const TODAS = 'todas'
 export default function DocumentosPage() {
   const queryClient = useQueryClient()
   const { data: catalogos } = useCatalogos()
+  const { vista, setVista } = useVistaLista()
   const [buscar, setBuscar] = useState('')
   const [etiquetaId, setEtiquetaId] = useState<string>(TODAS)
   const [pagina, setPagina] = useState(1)
@@ -196,64 +201,104 @@ export default function DocumentosPage() {
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
-          <Buscador
-            valor={buscar}
-            onCambiar={(valor) => {
-              setBuscar(valor)
-              setPagina(1)
-            }}
-            placeholder="Ejemplo: medida cautelar, nombre de una parte, número de resolución..."
-            className="w-full sm:max-w-xl"
-          />
+      <Card className="flex flex-wrap items-center gap-3 p-4">
+        <Buscador
+          valor={buscar}
+          onCambiar={(valor) => {
+            setBuscar(valor)
+            setPagina(1)
+          }}
+          placeholder="Ejemplo: medida cautelar, nombre de una parte, número de resolución..."
+          className="w-full sm:max-w-xl sm:flex-1"
+        />
 
-          <Select
-            value={etiquetaId}
-            onValueChange={(valor) => {
-              setEtiquetaId(valor)
-              setPagina(1)
-            }}
-          >
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODAS}>Todas las etiquetas</SelectItem>
-              {(catalogos?.etiquetas ?? []).map((etiqueta) => (
-                <SelectItem key={etiqueta.id} value={String(etiqueta.id)}>
-                  {etiqueta.nombre}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <Select
+          value={etiquetaId}
+          onValueChange={(valor) => {
+            setEtiquetaId(valor)
+            setPagina(1)
+          }}
+        >
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TODAS}>Todas las etiquetas</SelectItem>
+            {(catalogos?.etiquetas ?? []).map((etiqueta) => (
+              <SelectItem key={etiqueta.id} value={String(etiqueta.id)}>
+                {etiqueta.nombre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-          <Button
-            variant={soloHuerfanos ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setSoloHuerfanos((actual) => !actual)
-              setPagina(1)
-            }}
-          >
-            Solo huérfanos
-          </Button>
-        </div>
+        <Button
+          variant={soloHuerfanos ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => {
+            setSoloHuerfanos((actual) => !actual)
+            setPagina(1)
+          }}
+        >
+          Solo huérfanos
+        </Button>
 
-        <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
-          <DataTable
-            columnas={columnas}
-            filas={data?.data ?? []}
-            claveFila={(documento) => documento.id}
+        <ToggleVista vista={vista} onCambiar={setVista} />
+      </Card>
+
+      <div className={isFetching && !isPending ? 'opacity-60 transition-opacity' : undefined}>
+        {vista === 'tabla' ? (
+          <Card className="overflow-hidden">
+            <DataTable
+              columnas={columnas}
+              filas={data?.data ?? []}
+              claveFila={(documento) => documento.id}
+              cargando={isPending}
+              error={error ? mensajeDeError(error) : null}
+              onReintentar={() => refetch()}
+              onFilaHover={(documento) =>
+                queryClient.prefetchQuery({
+                  queryKey: documentosKeys.detalle(documento.uuid),
+                  queryFn: () => documentosApi.obtener(documento.uuid),
+                })
+              }
+              vacio={{
+                icono: FileText,
+                titulo: busqueda ? 'Sin coincidencias' : 'Todavía no hay documentos',
+                descripcion: busqueda
+                  ? 'La búsqueda revisa el nombre y el texto del PDF. Prueba con otras palabras.'
+                  : 'Sube un PDF desde "Subir documentos" o desde cada expediente.',
+              }}
+              paginacion={
+                data
+                  ? {
+                      pagina: data.meta.current_page,
+                      porPagina: data.meta.per_page,
+                      total: data.meta.total,
+                      onCambiar: setPagina,
+                    }
+                  : undefined
+              }
+            />
+          </Card>
+        ) : (
+          <CardGrid
+            items={data?.data ?? []}
+            claveItem={(documento) => documento.id}
+            render={(documento) => (
+              <DocumentoCard
+                documento={documento}
+                seleccionado={seleccionados.some((d) => d.id === documento.id)}
+                onSeleccionar={(marcado) => alternarSeleccion(documento, marcado)}
+                onAgregarExpediente={() => {
+                  setSeleccionados([documento])
+                  setModalAbierto(true)
+                }}
+              />
+            )}
             cargando={isPending}
             error={error ? mensajeDeError(error) : null}
             onReintentar={() => refetch()}
-            onFilaHover={(documento) =>
-              queryClient.prefetchQuery({
-                queryKey: documentosKeys.detalle(documento.uuid),
-                queryFn: () => documentosApi.obtener(documento.uuid),
-              })
-            }
             vacio={{
               icono: FileText,
               titulo: busqueda ? 'Sin coincidencias' : 'Todavía no hay documentos',
@@ -272,8 +317,8 @@ export default function DocumentosPage() {
                 : undefined
             }
           />
-        </div>
-      </Card>
+        )}
+      </div>
 
       <AsignarExpedienteModal
         abierto={modalAbierto}

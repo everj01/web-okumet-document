@@ -36,7 +36,6 @@ export function useLogsSA(filtro: FiltroLogs) {
   })
 }
 
-// snapshot con refresco corto: suficiente para "quién está en línea ahora mismo" sin un canal de presencia
 export function useUsuariosEnLineaSA() {
   return useQuery({
     queryKey: ['sistema-admin', 'usuarios-en-linea'],

@@ -6,7 +6,6 @@ import { conectarEcho } from '@/lib/echo'
 import type { ClaudeUso, Notificacion, ResumenNotificaciones } from '@/types'
 import { notificacionesKeys } from './api'
 
-// Canal personal del usuario: notificaciones nuevas y el contador de créditos de IA llegan en vivo, sin polling.
 export function useCanalUsuario() {
   const { usuario } = useAuth()
   const queryClient = useQueryClient()

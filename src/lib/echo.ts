@@ -10,12 +10,10 @@ declare global {
 
 const BASE = import.meta.env.VITE_API_URL || '/api'
 
-// /broadcasting/auth vive fuera del prefijo /api, a diferencia del resto de la API
 const BASE_RAIZ = BASE.replace(/\/api\/?$/, '')
 
 let echo: Echo<'reverb'> | null = null
 
-// un solo socket por sesión (ver auth-context.tsx)
 export function conectarEcho() {
   if (echo) return echo
 

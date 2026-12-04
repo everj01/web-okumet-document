@@ -19,7 +19,6 @@ export interface ItemNavSA {
   icono: LucideIcon
 }
 
-// rutas relativas a /sistema_admin/panel
 export const NAV_SA: ItemNavSA[] = [
   { etiqueta: 'Dashboard', ruta: '', icono: LayoutDashboard },
   { etiqueta: 'Negocios', ruta: 'tenants', icono: Building2 },

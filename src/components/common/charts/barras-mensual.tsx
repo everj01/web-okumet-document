@@ -10,7 +10,6 @@ interface Props {
   alto?: number
 }
 
-// Barras agrupadas por mes, un eje, gap de 2px entre barras del mismo grupo.
 export function BarrasMensual({ meses, series, alto = 220 }: Props) {
   const ancho = 640
   const margen = { top: 16, right: 16, bottom: 28, left: 36 }
